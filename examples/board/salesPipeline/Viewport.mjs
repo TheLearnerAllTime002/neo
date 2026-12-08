@@ -73,7 +73,10 @@ class SalesPipelineViewport extends Viewport {
     /** @summary Moves Harbor Museum through the same board operation as dragging. */
     onAdvance() {
         if (this.getStateProvider().getStore('deals').get('harbor-museum')?.status === 'proposal') {
-            this.getReference('board').moveCard({key: 'harbor-museum', status: 'negotiation'})
+            const board = this.getReference('board');
+            board.moveCard({key: 'harbor-museum', status: 'negotiation'});
+            board.announce(`Harbor Museum moved to Negotiation. Proposal ${formatStageTotal(board, 'proposal')}, Negotiation ${formatStageTotal(board, 'negotiation')}.`);
+            this.getReference('reset-button').focus()
         }
     }
 
@@ -83,8 +86,15 @@ class SalesPipelineViewport extends Viewport {
         board.cardEditor?.cancel();
         board.store.resetDeals();
         this.getReference('advance-button').disabled = false;
-        this.getReference('reset-button').disabled   = true
+        this.getReference('reset-button').disabled   = true;
+        board.announce(`Sales pipeline reset to opening deals. Proposal ${formatStageTotal(board, 'proposal')}, Negotiation ${formatStageTotal(board, 'negotiation')}.`);
+        this.getReference('advance-button').focus()
     }
+}
+
+/** @summary Formats the combined deal amount for one board stage. */
+function formatStageTotal(board, status) {
+    return currency.format(board.getColumnRecords(status).reduce((total, record) => total + record.amount, 0))
 }
 
 export default Neo.setupClass(SalesPipelineViewport);
